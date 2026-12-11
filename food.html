@@ -216,13 +216,14 @@ form .btn{background:var(--b);color:#fff;justify-content:center}
 <li><span>Office</span><div>Istoc Tepe Plaza, Mahmutbey Mah. 2414 Sok. No: 5/113, Kat: 11<br>34218 Bagcilar, Istanbul, Türkiye</div></li>
 </ul>
 </div>
-<form id="enq" novalidate>
+<form id="enq" name="food-quote" method="POST" action="/" data-netlify="true" netlify-honeypot="bot-field" novalidate>
+<input type="hidden" name="form-name" value="food-quote"><p style="display:none"><label>Leave empty<input name="bot-field" tabindex="-1" autocomplete="off"></label></p><input type="hidden" name="division" value="Food ingredients">
 <h3 style="font-size:22px">Request a quote</h3>
-<div class="row"><label>Name<input id="fName" autocomplete="name" required></label><label>Company<input id="fCo" autocomplete="organization"></label></div>
-<div class="row"><label>Email<input id="fMail" type="email" autocomplete="email" required></label><label>Country<input id="fCountry" autocomplete="country-name"></label></div>
-<label>Packaging<select id="fPack"><option>Retail (jars / bottles)</option><option>Food service</option><option>Industrial (buckets / drums)</option><option>Private label</option><option>Not sure yet</option></select></label>
-<label>Products and quantities<textarea id="fMsg" placeholder="e.g. Grape Molasses, 700 g jars × 5,000 pcs, CIF Rotterdam"></textarea></label>
-<button class="btn" type="submit">Prepare my enquiry</button>
+<div class="row"><label>Name<input id="fName" name="name" autocomplete="name" required></label><label>Company<input id="fCo" name="company" autocomplete="organization"></label></div>
+<div class="row"><label>Email<input id="fMail" name="email" type="email" autocomplete="email" required></label><label>Country<input id="fCountry" name="country" autocomplete="country-name"></label></div>
+<label>Packaging<select id="fPack" name="packaging"><option>Retail (jars / bottles)</option><option>Food service</option><option>Industrial (buckets / drums)</option><option>Private label</option><option>Not sure yet</option></select></label>
+<label>Products and quantities<textarea id="fMsg" name="message" placeholder="e.g. Grape Molasses, 700 g jars × 5,000 pcs, CIF Rotterdam"></textarea></label>
+<button class="btn" type="submit" id="fBtn">Send enquiry</button>
 <div class="out" id="out" role="status"></div>
 </form>
 </div></section>
@@ -278,13 +279,17 @@ window.addEventListener('hashchange',route);
 fetch('food.json').then(r=>r.json()).then(d=>{st.all=d;famOrder=[...new Set(d.map(p=>p.f))];
  document.getElementById('sN').textContent=d.length;document.getElementById('sF').textContent=famOrder.length;drawChips();filter();route()})
  .catch(()=>{cnt.textContent='The catalogue could not be loaded. Please refresh the page.'});
-document.getElementById('enq').addEventListener('submit',e=>{e.preventDefault();
+document.getElementById('enq').addEventListener('submit',async e=>{e.preventDefault();
+ const f=e.currentTarget,btn=document.getElementById('fBtn');
  const v=id=>document.getElementById(id).value.trim();const out=document.getElementById('out');
  if(!v('fName')||!/^\S+@\S+\.\S+$/.test(v('fMail'))){out.className='out on';out.textContent='Please add your name and a valid email address.';return}
  const body=`Name: ${v('fName')}\nCompany: ${v('fCo')}\nEmail: ${v('fMail')}\nCountry: ${v('fCountry')}\nDivision: Food ingredients\nPackaging: ${v('fPack')}\n\n${v('fMsg')}`;
  const href='mailto:info@bayouexport.com?subject='+encodeURIComponent('Food quote request – '+(v('fCo')||v('fName')))+'&body='+encodeURIComponent(body);
- out.className='out on';out.innerHTML='Your enquiry is ready. <a href="'+esc(href)+'">Open it in your email app</a> and press send, or copy the text below to <b>info@bayouexport.com</b>.<pre style="white-space:pre-wrap;margin:10px 0 0;font:13px/1.5 Inter,sans-serif"></pre>';
- out.querySelector('pre').textContent=body});
+ btn.disabled=true;btn.textContent='Sending…';out.className='out';
+ try{const r=await fetch('/',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams(new FormData(f)).toString()});
+  if(!r.ok)throw 0;f.reset();out.className='out on';out.innerHTML='<b>Thank you — your enquiry has been sent.</b> We will reply to you by email, usually within one business day.';
+ }catch(_){out.className='out on';out.innerHTML='The form could not be sent. Please <a href="'+esc(href)+'">email us directly</a> at <b>info@bayouexport.com</b> with the text below.<pre style="white-space:pre-wrap;margin:10px 0 0;font:13px/1.5 Inter,sans-serif"></pre>';out.querySelector('pre').textContent=body}
+ btn.disabled=false;btn.textContent='Send enquiry'});
 }
 </script>
 <style>
