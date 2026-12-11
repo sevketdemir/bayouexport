@@ -401,15 +401,16 @@ document.getElementById('enq').addEventListener('submit',async e=>{e.preventDefa
  const f=e.currentTarget,v=id=>document.getElementById(id).value.trim(),out=document.getElementById('out'),btn=f.querySelector('button[type=submit]');
  if(f.querySelector('[name=_honey]').value)return;
  if(!v('fName')||!/^\S+@\S+\.\S+$/.test(v('fMail'))){out.className='out on';out.textContent='Please add your name and a valid email address.';return}
- const data={name:v('fName'),company:v('fCo'),email:v('fMail'),country:v('fCountry'),division:v('fDiv'),message:v('fMsg'),_subject:'Website enquiry – '+(v('fCo')||v('fName')),_template:'table',_replyto:v('fMail')};
+ const data={name:v('fName'),company:v('fCo'),email:v('fMail'),country:v('fCountry'),division:v('fDiv'),message:v('fMsg'),access_key:'a6280b43-36c4-42f0-94ea-119f3768e60c',subject:'Website enquiry – '+(v('fCo')||v('fName')),from_name:'bayouexport.com',replyto:v('fMail')};
  btn.disabled=true;const lbl=btn.textContent;btn.textContent='Sending…';out.className='out';
- try{const r=await fetch('https://formsubmit.co/ajax/info@bayouexport.com',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(data)});const j=await r.json().catch(()=>({}));
+ const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),12000);
+ try{const r=await fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(data),signal:ac.signal});clearTimeout(tm);const j=await r.json().catch(()=>({}));
   if(!r.ok||String(j.success)==='false')throw new Error(j.message||'failed');
   out.className='out on ok';out.textContent='Thank you, '+v('fName')+'. Your enquiry has been sent to info@bayouexport.com. We will reply to '+v('fMail')+' shortly.';f.reset();}
- catch(err){const body=Object.entries(data).filter(([k])=>!k.startsWith('_')).map(([k,x])=>k[0].toUpperCase()+k.slice(1)+': '+x).join('\n');
-  const href='mailto:info@bayouexport.com?subject='+encodeURIComponent(data._subject)+'&body='+encodeURIComponent(body);
+ catch(err){const body=Object.entries(data).filter(([k])=>!['access_key','subject','from_name','replyto'].includes(k)).map(([k,x])=>k[0].toUpperCase()+k.slice(1)+': '+x).join('\n');
+  const href='mailto:info@bayouexport.com?subject='+encodeURIComponent(data.subject)+'&body='+encodeURIComponent(body);
   out.className='out on';out.innerHTML='The form could not be sent right now. <a href="'+esc(href)+'">Send it from your email app</a> or write to <b>info@bayouexport.com</b>.';}
- finally{btn.disabled=false;btn.textContent=lbl}});
+ finally{clearTimeout(tm);btn.disabled=false;btn.textContent=lbl}});
 }
 </script>
 <style>
