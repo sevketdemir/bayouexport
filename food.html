@@ -166,7 +166,7 @@ dialog::backdrop{background:rgba(5,15,30,.6)}
 <p class="note">Original producer photos. Brix, HMF level and organic or conventional grade can be specified for private-label production; quality standards such as ISO 22000, HACCP and Halal are agreed by contract. Samples available for qualified buyers.</p>
 <dialog id="dlg" aria-labelledby="dCode"><div class="dl"><div class="im"><img id="dImg" alt=""></div>
 <div class="tx"><button class="x" id="dClose" aria-label="Close">×</button><small id="dFam"></small><h3 id="dCode" style="font-size:28px"></h3><p id="dDesc" style="margin:0;color:var(--mut)"></p><dl class="specs" id="dSpecs"></dl><div class="thumbs" id="dThumbs"></div>
-<a class="btn" id="dAsk" href="mailto:info@bayouexport.com">Request quote for this product</a><button type="button" class="lnk" id="dLink">Copy product link</button></div></div></dialog>
+<a class="btn" id="dAsk" href="#contact">Request quote for this product</a><button type="button" class="lnk" id="dLink">Copy product link</button></div></div></dialog>
 </div></section>
 
 <section class="band" id="order" style="background:var(--bg2)"><div class="wrap">
@@ -203,7 +203,6 @@ form .btn{background:var(--b);color:#fff;justify-content:center}
 .out.on{display:block}.out a{color:var(--b);font-weight:600}
 @media(max-width:860px){.ct .wrap{grid-template-columns:1fr}form .row{grid-template-columns:1fr}}
 .out.ok{background:#E7F6EC;color:#14532D}
-.qcard{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);border-radius:20px;padding:clamp(22px,3vw,34px);display:flex;flex-direction:column;gap:14px;align-self:start}.qcard h3{color:#fff}.qcard p{margin:0;color:#C9D6E6}.qbtns{display:flex;flex-direction:column;gap:10px;margin-top:6px}.qbtns .btn{justify-content:center;min-height:52px;font-size:16px}.qmail{background:#fff;color:var(--bd)}.qwa{background:#25D366;color:#fff;gap:10px}.qwa img{width:26px;height:26px;filter:drop-shadow(0 1px 2px rgba(0,0,0,.2))}.qtip{font-size:14px}
 </style>
 <section class="band ct" id="contact"><div class="wrap">
 <div>
@@ -218,12 +217,16 @@ form .btn{background:var(--b);color:#fff;justify-content:center}
 <li><span>Office</span><div>Istoc Tepe Plaza, Mahmutbey Mah. 2414 Sok. No: 5/113, Kat: 11<br>34218 Bagcilar, Istanbul, Türkiye</div></li>
 </ul>
 </div>
-<div class="qcard">
+<form id="enq" novalidate>
+<input type="text" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px">
 <h3 style="font-size:22px">Request a quote</h3>
-<p>Send us the products, packaging, quantities and destination port. We reply by email or WhatsApp.</p>
-<div class="qbtns"><a class="btn qmail" href="mailto:info@bayouexport.com?subject=Food%20quote%20request">Email info@bayouexport.com</a><a class="btn qwa" href="https://wa.me/905333681315?text=Hello%20BAYOU%2C%20I%27d%20like%20to%20ask%20about%20your%20products." target="_blank" rel="noopener"><img src="img/wa.png" alt="" width="26" height="26">WhatsApp +90 533 368 13 15</a></div>
-<p class="qtip">Tip: open any product in the catalogue and press <b>Request quote</b> to start an email with the product code already filled in.</p>
-</div>
+<div class="row"><label>Name<input id="fName" autocomplete="name" required></label><label>Company<input id="fCo" autocomplete="organization"></label></div>
+<div class="row"><label>Email<input id="fMail" type="email" autocomplete="email" required></label><label>Country<input id="fCountry" autocomplete="country-name"></label></div>
+<label>Packaging<select id="fPack"><option>Retail (jars / bottles)</option><option>Food service</option><option>Industrial (buckets / drums)</option><option>Private label</option><option>Not sure yet</option></select></label>
+<label>Products and quantities<textarea id="fMsg" placeholder="e.g. Grape Molasses, 700 g jars × 5,000 pcs, CIF Rotterdam"></textarea></label>
+<button class="btn" type="submit">Send enquiry</button>
+<div class="out" id="out" role="status"></div>
+</form>
 </div></section>
 
 <style>
@@ -271,13 +274,26 @@ document.getElementById('dClose').addEventListener('click',()=>dlg.close());dlg.
 dlg.addEventListener('close',()=>{curSlug='';try{history.replaceState(null,'',location.pathname+location.search)}catch(_){}});
 document.getElementById('dThumbs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;document.getElementById('dImg').src=b.dataset.u;document.querySelectorAll('#dThumbs button').forEach(x=>x.classList.toggle('on',x===b))});
 document.getElementById('dLink').addEventListener('click',async e=>{const u=location.href.split('#')[0]+'#'+curSlug;const b=e.currentTarget;try{await navigator.clipboard.writeText(u);b.textContent='Link copied'}catch(_){b.textContent=u}setTimeout(()=>b.textContent='Copy product link',2500)});
-document.getElementById('dAsk').addEventListener('click',e=>{const c=e.currentTarget.dataset.code;e.currentTarget.href='mailto:info@bayouexport.com?subject='+encodeURIComponent('Quote request: '+c)+'&body='+encodeURIComponent('Hello BAYOU,\n\nPlease send us a quotation for:\n'+c+' \u00d7 (quantity)\n\nDestination port / Incoterm:\nCompany:\nCountry:\n\nThank you.');dlg.close();});
+document.getElementById('dAsk').addEventListener('click',e=>{const c=e.currentTarget.dataset.code;dlg.close();const m=document.getElementById('fMsg');m.value=(m.value?m.value+'\n':'')+c+' × ___'});
 function route(){const h=decodeURIComponent((location.hash||'').slice(1));if(!h.startsWith('p-'))return;const p=st.all.find(x=>slug(x)===h);if(p){document.getElementById('products').scrollIntoView();openP(p)}}
 window.addEventListener('hashchange',route);
 fetch('food.json').then(r=>r.json()).then(d=>{st.all=d;famOrder=[...new Set(d.map(p=>p.f))];
  document.getElementById('sN').textContent=d.length;document.getElementById('sF').textContent=famOrder.length;drawChips();filter();route()})
  .catch(()=>{cnt.textContent='The catalogue could not be loaded. Please refresh the page.'});
-
+document.getElementById('enq').addEventListener('submit',async e=>{e.preventDefault();
+ const f=e.currentTarget,v=id=>document.getElementById(id).value.trim(),out=document.getElementById('out'),btn=f.querySelector('button[type=submit]');
+ if(f.querySelector('[name=_honey]').value)return;
+ if(!v('fName')||!/^\S+@\S+\.\S+$/.test(v('fMail'))){out.className='out on';out.textContent='Please add your name and a valid email address.';return}
+ const data={name:v('fName'),company:v('fCo'),email:v('fMail'),country:v('fCountry'),division:'Food ingredients',Packaging:v('fPack'),message:v('fMsg'),access_key:'a6280b43-36c4-42f0-94ea-119f3768e60c',subject:'Website enquiry – '+(v('fCo')||v('fName')),from_name:'bayouexport.com',replyto:v('fMail')};
+ btn.disabled=true;const lbl=btn.textContent;btn.textContent='Sending…';out.className='out';
+ const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),12000);
+ try{const r=await fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(data),signal:ac.signal});clearTimeout(tm);const j=await r.json().catch(()=>({}));
+  if(!r.ok||String(j.success)==='false')throw new Error(j.message||'failed');
+  out.className='out on ok';out.textContent='Thank you, '+v('fName')+'. Your enquiry has been sent to info@bayouexport.com. We will reply to '+v('fMail')+' shortly.';f.reset();}
+ catch(err){const body=Object.entries(data).filter(([k])=>!['access_key','subject','from_name','replyto'].includes(k)).map(([k,x])=>k[0].toUpperCase()+k.slice(1)+': '+x).join('\n');
+  const href='mailto:info@bayouexport.com?subject='+encodeURIComponent(data.subject)+'&body='+encodeURIComponent(body);
+  out.className='out on';out.innerHTML='The form could not be sent right now. <a href="'+esc(href)+'">Send it from your email app</a> or write to <b>info@bayouexport.com</b>.';}
+ finally{clearTimeout(tm);btn.disabled=false;btn.textContent=lbl}});
 }
 </script>
 <style>
