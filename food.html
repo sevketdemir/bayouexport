@@ -289,7 +289,8 @@ document.getElementById('enq').addEventListener('submit',async e=>{e.preventDefa
  try{const own=/(^|\.)bayouexport\.(com|netlify\.app)$/.test(location.hostname);
   const r=await fetch(own?'/':'https://bayouexport.com/',{method:'POST',mode:own?'same-origin':'no-cors',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams(new FormData(f)).toString()});
   if(own&&!r.ok)throw 0;f.reset();out.className='out on';out.innerHTML='<b>Thank you — your enquiry has been sent.</b> We will reply to you by email, usually within one business day.';
- }catch(_){out.className='out on';out.innerHTML='The form could not be sent. Please <a href="'+esc(href)+'">email us directly</a> at <b>info@bayouexport.com</b> with the text below.<pre style="white-space:pre-wrap;margin:10px 0 0;font:13px/1.5 Inter,sans-serif"></pre>';out.querySelector('pre').textContent=body}
+ }catch(_){if(!/(^|\.)bayouexport\.(com|netlify\.app)$/.test(location.hostname)){try{f.action='https://bayouexport.com/';f.target='_blank';HTMLFormElement.prototype.submit.call(f);out.className='out on';out.innerHTML='<b>Thank you — your enquiry has been sent.</b> We will reply to you by email, usually within one business day.';btn.disabled=false;btn.textContent='Send enquiry';return}catch(__){}}
+  out.className='out on';out.innerHTML='The form could not be sent. Please <a href="'+esc(href)+'">email us directly</a> at <b>info@bayouexport.com</b> with the text below.<pre style="white-space:pre-wrap;margin:10px 0 0;font:13px/1.5 Inter,sans-serif"></pre>';out.querySelector('pre').textContent=body}
  btn.disabled=false;btn.textContent='Send enquiry'});
 }
 </script>
