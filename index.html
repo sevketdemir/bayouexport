@@ -299,6 +299,7 @@ form .btn{background:var(--b);color:#fff;justify-content:center}
 .out{display:none;font-size:14.5px;background:var(--bg2);border-radius:12px;padding:14px;color:var(--ink)}
 .out.on{display:block}.out a{color:var(--b);font-weight:600}
 @media(max-width:860px){.ct .wrap{grid-template-columns:1fr}form .row{grid-template-columns:1fr}}
+.out.ok{background:#E7F6EC;color:#14532D}
 </style>
 <section class="band ct" id="contact"><div class="wrap">
 <div>
@@ -314,12 +315,13 @@ form .btn{background:var(--b);color:#fff;justify-content:center}
 </ul>
 </div>
 <form id="enq" novalidate>
+<input type="text" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px">
 <h3 style="font-size:22px">Request a quote</h3>
 <div class="row"><label>Name<input id="fName" autocomplete="name" required></label><label>Company<input id="fCo" autocomplete="organization"></label></div>
 <div class="row"><label>Email<input id="fMail" type="email" autocomplete="email" required></label><label>Country<input id="fCountry" autocomplete="country-name"></label></div>
 <label>Division<select id="fDiv"><option>Cables</option><option>Electrical accessories</option><option>Appliance control electronics</option><option>Food ingredients</option><option>Several divisions</option></select></label>
 <label>Products, codes and quantities<textarea id="fMsg" placeholder="e.g. RDT-3000 × 2,000 pcs, silicone cable 3×1.5 mm² × 5,000 m, CIF Hamburg"></textarea></label>
-<button class="btn" type="submit">Prepare my enquiry</button>
+<button class="btn" type="submit">Send enquiry</button>
 <div class="out" id="out" role="status"></div>
 </form>
 </div></section>
@@ -395,13 +397,19 @@ dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
 document.getElementById('dAsk').addEventListener('click',e=>{const c=e.currentTarget.dataset.code;dlg.close();const m=document.getElementById('fMsg');
  document.getElementById('fDiv').selectedIndex=+e.currentTarget.dataset.div||0;m.value=(m.value?m.value+'\n':'')+c+' × ___';});
 
-document.getElementById('enq').addEventListener('submit',e=>{e.preventDefault();
- const v=id=>document.getElementById(id).value.trim();const out=document.getElementById('out');
+document.getElementById('enq').addEventListener('submit',async e=>{e.preventDefault();
+ const f=e.currentTarget,v=id=>document.getElementById(id).value.trim(),out=document.getElementById('out'),btn=f.querySelector('button[type=submit]');
+ if(f.querySelector('[name=_honey]').value)return;
  if(!v('fName')||!/^\S+@\S+\.\S+$/.test(v('fMail'))){out.className='out on';out.textContent='Please add your name and a valid email address.';return}
- const body=`Name: ${v('fName')}\nCompany: ${v('fCo')}\nEmail: ${v('fMail')}\nCountry: ${v('fCountry')}\nDivision: ${v('fDiv')}\n\n${v('fMsg')}`;
- const href='mailto:info@bayouexport.com?subject='+encodeURIComponent('Quote request – '+(v('fCo')||v('fName')))+'&body='+encodeURIComponent(body);
- out.className='out on';out.innerHTML='Your enquiry is ready. <a href="'+esc(href)+'">Open it in your email app</a> and press send, or copy the text below to <b>info@bayouexport.com</b>.<pre style="white-space:pre-wrap;margin:10px 0 0;font:13px/1.5 Inter,sans-serif"></pre>';
- out.querySelector('pre').textContent=body});
+ const data={name:v('fName'),company:v('fCo'),email:v('fMail'),country:v('fCountry'),division:v('fDiv'),message:v('fMsg'),_subject:'Website enquiry – '+(v('fCo')||v('fName')),_template:'table',_replyto:v('fMail')};
+ btn.disabled=true;const lbl=btn.textContent;btn.textContent='Sending…';out.className='out';
+ try{const r=await fetch('https://formsubmit.co/ajax/info@bayouexport.com',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(data)});const j=await r.json().catch(()=>({}));
+  if(!r.ok||String(j.success)==='false')throw new Error(j.message||'failed');
+  out.className='out on ok';out.textContent='Thank you, '+v('fName')+'. Your enquiry has been sent to info@bayouexport.com. We will reply to '+v('fMail')+' shortly.';f.reset();}
+ catch(err){const body=Object.entries(data).filter(([k])=>!k.startsWith('_')).map(([k,x])=>k[0].toUpperCase()+k.slice(1)+': '+x).join('\n');
+  const href='mailto:info@bayouexport.com?subject='+encodeURIComponent(data._subject)+'&body='+encodeURIComponent(body);
+  out.className='out on';out.innerHTML='The form could not be sent right now. <a href="'+esc(href)+'">Send it from your email app</a> or write to <b>info@bayouexport.com</b>.';}
+ finally{btn.disabled=false;btn.textContent=lbl}});
 }
 </script>
 <style>
