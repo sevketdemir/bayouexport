@@ -403,8 +403,9 @@ document.getElementById('enq').addEventListener('submit',async e=>{e.preventDefa
  const body=`Name: ${v('fName')}\nCompany: ${v('fCo')}\nEmail: ${v('fMail')}\nCountry: ${v('fCountry')}\nDivision: ${v('fDiv')}\n\n${v('fMsg')}`;
  const href='mailto:info@bayouexport.com?subject='+encodeURIComponent('Quote request – '+(v('fCo')||v('fName')))+'&body='+encodeURIComponent(body);
  btn.disabled=true;btn.textContent='Sending…';out.className='out';
- try{const r=await fetch('/',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams(new FormData(f)).toString()});
-  if(!r.ok)throw 0;f.reset();out.className='out on';out.innerHTML='<b>Thank you — your enquiry has been sent.</b> We will reply to you by email, usually within one business day.';
+ try{const own=/(^|\.)bayouexport\.(com|netlify\.app)$/.test(location.hostname);
+  const r=await fetch(own?'/':'https://bayouexport.com/',{method:'POST',mode:own?'same-origin':'no-cors',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams(new FormData(f)).toString()});
+  if(own&&!r.ok)throw 0;f.reset();out.className='out on';out.innerHTML='<b>Thank you — your enquiry has been sent.</b> We will reply to you by email, usually within one business day.';
  }catch(_){out.className='out on';out.innerHTML='The form could not be sent. Please <a href="'+esc(href)+'">email us directly</a> at <b>info@bayouexport.com</b> with the text below.<pre style="white-space:pre-wrap;margin:10px 0 0;font:13px/1.5 Inter,sans-serif"></pre>';out.querySelector('pre').textContent=body}
  btn.disabled=false;btn.textContent='Send enquiry'});
 }
